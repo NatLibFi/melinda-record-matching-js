@@ -1,5 +1,5 @@
 {
-  "description": "Partial year 199u dropped at extract time, so consecutive 2005 vs 2006 scores a match (was force-fail)",
+  "description": "Consecutive normal years 2005 vs 2006 → +0.1 (post-extraction bag; the partial-year-199u drop happens at extract time and is not pinned here)",
   "feature": "publicationTimeAllowConsYearsMulti",
   "type": "compare",
   "expectedPoints": 0.1,

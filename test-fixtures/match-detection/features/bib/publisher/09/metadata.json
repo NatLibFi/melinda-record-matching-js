@@ -1,10 +1,11 @@
 {
-  "description": "Normalization: a name stripped to empty is dropped; repeated trailing suffixes are stripped",
+  "description": "Normalization: suffix-only names are kept ('oy' not stripped to empty); trailing non-suffix tokens survive ('oy j')",
   "feature": "publisher",
   "type": "extract",
   "expectedFeatures": {
     "serial": true,
     "names": [
+      "oy",
       "oy j"
     ],
     "text550": ""

@@ -1,5 +1,5 @@
 {
-  "description": "Extract 33x $b audio codes (336 spw + 337 s, 338 sd) → type: component, confidence: medium",
+  "description": "Extract 33x $b audio codes (336 spw + 337 s, 338 sd) → type: component, confidence: medium. Note: carrying 338 on a component record is a cataloging design question (338 is usually the host's carrier); this fixture pins current behavior.",
   "feature": "setVolumeLevel",
   "type": "extract",
   "expectedFeatures": {

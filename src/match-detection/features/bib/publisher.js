@@ -30,7 +30,7 @@ const debug = createDebugLogger('@natlibfi/melinda-record-matching:match-detecti
 // Normalization: lowercase -> NFD diacritics stripped -> non-alphanumeric ->
 // space -> whitespace collapse -> trailing corporate-suffix strip (repeated,
 // whole tokens): oy oyj ab as ry rs osakeyhtio kustannusosakeyhtio kustannus
-// ('media' is NOT stripped). A name stripped to empty is dropped.
+// ('media' is NOT stripped). A suffix-only name (e.g. 'oy') is kept unstripped.
 //
 // Subject to the pair-level seriality precondition (see is-serial.js).
 
@@ -171,7 +171,7 @@ function extract550Text(record) {
 
 // Name normalization: lowercase -> NFD diacritics stripped ->
 // non-alphanumeric -> space -> whitespace collapse -> trailing suffix strip
-// (repeated, whole tokens). A name stripped to empty is dropped ('')
+// (repeated, whole tokens). A suffix-only name is returned unstripped ('')
 function normalizeName(raw) {
   const base = String(raw)
     .toLowerCase()
@@ -186,6 +186,10 @@ function normalizeName(raw) {
   const tokens = base.split(' ');
   while (tokens.length > 0 && STRIP_SUFFIXES.has(tokens[tokens.length - 1])) {
     tokens.pop();
+  }
+  // Suffix-only names (e.g. 'oy') are kept unstripped: stripping would leave the name empty
+  if (tokens.length === 0) {
+    return base;
   }
   return tokens.join(' ');
 }
