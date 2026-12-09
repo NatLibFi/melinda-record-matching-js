@@ -24,7 +24,6 @@ export default (options) => ({
     // We should get copyrightYear from f008Date2 to copyrightYears when f008YearType = 'r'
     // Is the original year (f008Date2) in f008YearType === 'r' comparable to copyrightYear?
     // We should handle unknown years (here or comparison?)
-    // We should handle year ranges for continuing resources / collections
 
     // normalYears holds only real years: exactly 4 digits, excluding sentinel
     // values 0000/9999. Positions beyond a short 008 (space-padded slices),
@@ -34,11 +33,28 @@ export default (options) => ({
     const copyrightYears = [...new Set(f26xValues.copyrightYears)].sort();
     const reprintYears = [...new Set(f500Values)].sort();
 
-    const combined = {normalYears, copyrightYears, reprintYears};
+    // yearRanges holds only EXPLICIT ranges with their source: a real 26x $c
+    // year-range (e.g. 260$c '2000-2004') or a 008 date1+date2 combination
+    // (positions 7-10 AND 11-14 both valid years). A cross-field min/max over
+    // the flat year bag is NOT a range: unrelated years from mixed sources
+    // (e.g. 008 date1 1980 + 260$c 2020) must not form a spanning range.
+    const yearRanges = f26xValues.yearRanges.slice();
+    if (isRealYear(f008Values.f008Date1) && isRealYear(f008Values.f008Date2)) {
+      const date1 = parseInt(f008Values.f008Date1, 10);
+      const date2 = parseInt(f008Values.f008Date2, 10);
+      yearRanges.push({source: 'f008 date1+date2', min: Math.min(date1, date2), max: Math.max(date1, date2)});
+    }
+    debug(`Year ranges: ${JSON.stringify(yearRanges)}`);
+
+    const combined = {normalYears, copyrightYears, reprintYears, yearRanges};
 
     debug(`Combined: ${JSON.stringify(combined)}`);
 
     return combined;
+
+    function isRealYear(value) {
+      return /^\d{4}$/u.test(String(value)) && value !== '0000' && value !== '9999';
+    }
 
     function extractF008Values(record) {
       // Record should have only one f008 - in case of several, we handle the first one
@@ -66,30 +82,29 @@ export default (options) => ({
 
     function extractF26xValues(record) {
       const copyrightRegex = /^(?<copyrightPrefix>cop|cop.|c|©|p|℗)/u;
+      const yearRanges = [];
 
-      const pubNormalSubFieldValues = extractPubNormalSubfieldValues(record, copyrightRegex);
+      const pubNormalSubFieldValues = extractPubNormalSubfieldValues(record, copyrightRegex, yearRanges);
       debug(`Normal years: ${JSON.stringify(pubNormalSubFieldValues)}`);
 
-      const pubF264CopySubFieldValues = extractPubF264CopySubfieldValues(record);
+      const pubF264CopySubFieldValues = extractPubF264CopySubfieldValues(record, yearRanges);
       debug(`F264 copyright years: ${JSON.stringify(pubF264CopySubFieldValues)}`);
 
-      const pubF260CopySubFieldValues = extractPubF260CopySubfieldValues(record, copyrightRegex);
+      const pubF260CopySubFieldValues = extractPubF260CopySubfieldValues(record, copyrightRegex, yearRanges);
       debug(`F260 copyright years: ${JSON.stringify(pubF260CopySubFieldValues)}`);
 
-      return {normalYears: pubNormalSubFieldValues, copyrightYears: [...pubF260CopySubFieldValues, ...pubF264CopySubFieldValues]};
+      return {normalYears: pubNormalSubFieldValues, copyrightYears: [...pubF260CopySubFieldValues, ...pubF264CopySubFieldValues], yearRanges};
 
-      function extractPubNormalSubfieldValues(record, copyrightRegex) {
+      function extractPubNormalSubfieldValues(record, copyrightRegex, yearRanges) {
         return record.get(/^26[04]$/u)
           .filter((field) => !(field.tag === '264' && field.ind2 === '4'))
-          .map(({subfields}) => subfields)
-          .flat()
+          .flatMap(({tag, subfields}) => subfields.map(({code, value}) => ({code, value, source: `${tag}$c`})))
           .filter(({code}) => code && code === 'c')
           .filter(({value}) => value && !copyrightRegex.test(value))
-          .map(({value}) => value)
-          .flatMap((value) => cleanYearValue(value));
+          .flatMap(({value, source}) => cleanYearValue(value, source, yearRanges));
       }
 
-      function extractPubF264CopySubfieldValues(record, copyrightRegex) {
+      function extractPubF264CopySubfieldValues(record, yearRanges) {
         return record.get(/^264$/u)
           .filter((field) => field.ind2 === '4')
           .map(({subfields}) => subfields)
@@ -98,10 +113,10 @@ export default (options) => ({
           .filter(({value}) => value)
           .map(({value}) => value)
           .map((value) => value.replace(copyrightRegex, ''))
-          .flatMap((value) => cleanYearValue(value));
+          .flatMap((value) => cleanYearValue(value, '264$4$c', yearRanges));
       }
 
-      function extractPubF260CopySubfieldValues(record, copyrightRegex) {
+      function extractPubF260CopySubfieldValues(record, copyrightRegex, yearRanges) {
         return record.get(/^260$/u)
           .map(({subfields}) => subfields)
           .flat()
@@ -109,19 +124,23 @@ export default (options) => ({
           .filter(({value}) => value && copyrightRegex.test(value))
           .map(({value}) => value)
           .map((value) => value.replace(copyrightRegex, ''))
-          .flatMap((value) => cleanYearValue(value));
+          .flatMap((value) => cleanYearValue(value, '260$c', yearRanges));
       }
 
-      function cleanYearValue(value) {
+      function cleanYearValue(value, source, yearRanges) {
         debug(`Cleaning: ${JSON.stringify(value)}`);
         if (!value) {
           return [value];
         }
         // A YYYY-YYYY range (hyphen, en dash, or em dash) is two edition years,
         // not one flattened 6-digit token: keep the endpoints as separate years
+        // and record the pair as an explicit range with its source
         const yearRangeRegex = /(\d{4})\s*[-\u2013\u2014]\s*(\d{4})/u;
         const yearRangeMatch = value.match(yearRangeRegex);
         if (yearRangeMatch) {
+          const first = parseInt(yearRangeMatch[1], 10);
+          const second = parseInt(yearRangeMatch[2], 10);
+          yearRanges.push({source, min: Math.min(first, second), max: Math.max(first, second)});
           return [yearRangeMatch[1], yearRangeMatch[2]];
         }
         const nonAlphaNumericRegex = /[^A-Za-z0-9]/ug;
@@ -235,9 +254,11 @@ export default (options) => ({
 
 
 
-    // A year falling inside the other side's edition year range (e.g. 1990 in
-    // 1988-1993) is compatible but not a very good match: same discounted
-    // score as consecutive (±1) years, symmetric in both directions
+    // A year falling inside an EXPLICIT range on the other side (a real 26x
+    // year-range or a 008 date1+date2 range, e.g. 1990 in 1988-1993) is
+    // compatible but not a very good match: same discounted score as
+    // consecutive (±1) years, symmetric in both directions. A cross-field
+    // min/max over the flat year bag is deliberately not a range.
     if (isYearInOtherSideYearRange(a, b) || isYearInOtherSideYearRange(b, a)) {
       return 0.1;
     }
@@ -262,18 +283,15 @@ export default (options) => ({
     }
 
     function isYearInOtherSideYearRange(rangeSide, otherSide) {
-      const rangeSideYears = rangeSide.normalYears || [];
+      // Containment fires only against explicitly extracted ranges with a
+      // source (26x $c year-range, 008 date1+date2) — never against a
+      // min/max computed across the whole flat year bag
+      const explicitRanges = rangeSide.yearRanges || [];
       const otherSideYears = otherSide.normalYears || [];
-      const rangeSideNumbers = rangeSideYears.map(value => parseInt(value, 10)).filter(value => !isNaN(value));
-      if (new Set(rangeSideNumbers).size < 2) {
-        return false;
-      }
-      const rangeMin = Math.min(...rangeSideNumbers);
-      const rangeMax = Math.max(...rangeSideNumbers);
-      return otherSideYears.some(value => {
+      return explicitRanges.some(({min, max}) => otherSideYears.some(value => {
         const number = parseInt(value, 10);
-        return !isNaN(number) && number >= rangeMin && number <= rangeMax;
-      });
+        return !isNaN(number) && number >= min && number <= max;
+      }));
     }
   }
 });

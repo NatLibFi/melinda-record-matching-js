@@ -28,10 +28,14 @@ export default () => ({
 
     // Source 4: 33x (w:2)
     v.component += s4(record.get('336'), record.get('337'), record.get('338'))
+    v.set += s4Set(record.get('337'), record.get('338'))
 
     // Source 5: 500 (w:1)
     const r5 = s5(record.get('500'))
     v.set += r5.s; v.component += r5.c
+
+    // Source 6: LDR/06 (w:2)
+    if (record.leader[6] === 'o' || record.leader[6] === 'p') v.set += 2
 
     const {type, confidence} = classify(v)
     // Own volume number beats set claim: a record that explicitly identifies
@@ -67,7 +71,7 @@ const VOL_S1 = volWordForm('osa|vol|volume|os|t|bd|part')
 // Number-first form ("2. osa"): same dot/boundary rules, captures the
 // number — a volume vote must always come with its volume number.
 const VOL_S1_NR = /\b(\d+)\.?\s*osa(?!\p{L})/iu
-const COMP_KW = /\b(?:cd-äänilevy|cd-rom|äänikasetti)\b/iu
+const COMP_KW = /(?<!\p{L})(?:cd-äänilevy|cd-rom|äänikasetti)\b/iu
 const COMP_PAT = /\d+\s*(?:cd-äänilevyä|kasettia)/iu
 
 function s1(fields) {
@@ -130,7 +134,11 @@ const BRANGE = /^\s*\[\d+\s*[-–—]\s*\d+\]/
 const NRANGE = /\d+\s*[-–—]\s*\d+/
 const BBARE = /^\s*\[(\d+)\]\s*[,\/]?/
 const BVOL_BR = /\[(?:vol\.?|volume|osa|band|part|book)\s*(\d+)\]/i
-const BARE_N = /^\s*(\d+)\s*[,\/]/
+const BARE_N = /^\s*(\d+)\s*[,\.\/]?$/
+// 245$b bare-number volume tail: the value ENDS with a ': N /' or 'N /' tail
+// (e.g. 'ready reference : 12 /'). The colon-or-start anchor plus the
+// trailing slash keep free text that merely contains digits from firing.
+const B_BARE_TAIL = /(?:^|\s:\s*)(\d+)\s*\/\s*$/
 const YEAR_RE = /\b(1\d{3}|2\d{3})\b/
 const ALPHA_P = /\[\s*[A-ZÄÖÅ][A-Za-zäöå]*\s*[-–—]\s*[A-ZÄÖÅ][A-Za-zäöå]*\s*\]/u
 const BARE_BR_AB = /\[(\d+)\]/
@@ -160,12 +168,25 @@ function s2(fields) {
         else {
           const bm = value.match(BARE_BR_AB)
           if (bm) { v += 2; if (vn === null) vn = +bm[1] }
+          else if (code === 'b') {
+            // Bare-number volume tail in 245$b — same weight (w:2) and same
+            // volumeNumber semantics as the other $b volume paths.
+            const bt = value.match(B_BARE_TAIL)
+            if (bt) { v += 2; if (vn === null) vn = +bt[1] }
+          }
         }
         if (code === 'a') {
-          // A year found in the title sets titleYear (used as a mismatch veto
-          // in compare) and additionally counts as a weak volume vote
-          const ym = value.match(YEAR_RE)
-          if (ym) { ty = +ym[1]; v += 1 }
+          // A numeric range in the title (same patterns as 245$n) is a set
+          // signal and earns the same set vote; the YEAR_RE vote is skipped
+          // for the same value so a range is not double-counted as a year.
+          if (BRANGE.test(value) || NRANGE.test(value)) {
+            s += 2
+          } else {
+            // A year found in the title sets titleYear (used as a mismatch veto
+            // in compare) and additionally counts as a weak volume vote
+            const ym = value.match(YEAR_RE)
+            if (ym) { ty = +ym[1]; v += 1 }
+          }
         }
       }
     }
@@ -179,17 +200,25 @@ function s2(fields) {
 
 // JS \b is ASCII-only — it never matches after "ä" in V8; use a
 // Unicode-aware letter lookahead, symmetric with the VOL_KW lookbehind.
-const SET_EXT = /\b(\d+)\s*(?:nidettä(?!\p{L})|(?:vol|volumes|osa)\b)/ui
+// 'osaa' (Finnish partitive plural, e.g. '12 osaa') needs its own
+// alternative: in 'osaa' a letter follows 'osa', so 'osa' with a word
+// boundary never matches it.
+const SET_EXT = /\b(\d+)\s*(?:nidettä(?!\p{L})|(?:vol|volumes|osa|osaa)\b)/ui
 const CD_EXT = /\b\d+\s*cd-äänilevyä(?!\p{L})/iu
 const HR_EXT = /\b\d+\s*h\.\s*$/iu
 
+// A record can carry both a book extent ("3 nidettä") and a CD extent
+// ("2 cd-äänilevyä") in 300$a. Both extents vote independently — the book
+// extent always earns a set vote and the CD extent always earns a component
+// vote, regardless of the order of the subfield values, so the result is
+// order-independent.
 function s3(fields) {
-  let s = 0, c = 0, bk = false
+  let s = 0, c = 0
   const vals = fields.flatMap(f => f.subfields.filter(sf => sf.code === 'a').map(sf => sf.value))
   for (const v of vals) {
     const m = v.match(SET_EXT)
-    if (m && +m[1] > 1) { s += 2; bk = true }
-    if (CD_EXT.test(v) && !bk) c += 2
+    if (m && +m[1] > 1) s += 2
+    if (CD_EXT.test(v)) c += 2
     if (HR_EXT.test(v)) c += 2
   }
   return {s, v: 0, c}
@@ -199,18 +228,64 @@ function s3(fields) {
 // Source 4: 33x (w:2)
 // ---------------------------------------------------------------------------
 
+// All 33x $b codes, all occurrences, trimmed + lowercased (same convention
+// as media-type.js / f338.js: key off the controlled $b codes, never the
+// language-dependent $a strings).
+const bVals = (fields) => fields
+  .flatMap(f => f.subfields.filter(sf => sf.code === 'b').map(sf => String(sf.value).trim().toLowerCase()))
+  .filter(v => v !== '')
+
+// Code table source (docs-wiki, FI terms + LoC EN labels):
+//   marc21/3xx-content-carrier-fields.md
+//   marc21/sources/loc-marc-vocabularies-3xx.md
+//
+// No component vote (book/text signals, checked first — replaces the old
+// 'nide' in 338$a / 'teksti' in 336$a string checks):
+//   336 $b txt  text                        (teksti)
+//   338 $b nc   volume                      (nide)
+//
+// Component +2 — audio (replaces the old 'äänilevy|äänikasetti|tietolevy'
+// in 338$a and 'puhe' in 336$a + 'audio' in 337$a checks):
+//   338 $b sd   audio disc                  (äänilevy)
+//   338 $b ss   audiocassette               (äänikasetti)
+//   338 $b cd   computer disc               (tietolevy)
+//   338 $b se   audio cylinder              (äänisylinteri; LoC code, not in the local FI list)
+//   336 $b spw  spoken word                 (puhe)  with 337 $b s (audio)
+//
+// Component +2 — video side (per the audio/video ruling):
+//   338 $b vd   videodisc                   (videolevy)
+//   338 $b vf   videocassette               (videokasetti)
+//   336 $b tdi  two-dimensional moving image    (kaksiulotteinen liikkuva kuva)
+//   336 $b tdm  three-dimensional moving image  (kolmiulotteinen liikkuva kuva)
+//       with 337 $b v (video)
+
 function s4(f336, f337, f338) {
-  const c338 = f338.flatMap(f => f.subfields.filter(sf => sf.code === 'a').map(sf => sf.value.toLowerCase()))
-  const c336 = f336.flatMap(f => f.subfields.filter(sf => sf.code === 'a').map(sf => sf.value.toLowerCase()))
-  const m337 = f337.flatMap(f => f.subfields.filter(sf => sf.code === 'a').map(sf => sf.value.toLowerCase()))
-  const book = c338.some(v => v.includes('nide'))
-  const text = c336.some(v => v.includes('teksti'))
-  if (book || text) return 0
-  const audioC = c338.some(v => /äänilevy|äänikasetti|tietolevy/.test(v))
-  const speech = c336.some(v => v.includes('puhe'))
-  const audioM = m337.some(v => v.includes('audio'))
-  if (audioC || (speech && audioM)) return 2
+  const c336 = bVals(f336)
+  const m337 = bVals(f337)
+  const c338 = bVals(f338)
+  // Book/text signal vetoes the component vote (old 'nide'/'teksti' rules)
+  if (c336.includes('txt') || c338.includes('nc')) return 0
+  // Disc/cassette-type carriers: old äänilevy|äänikasetti|tietolevy rule plus
+  // the cylinder (se) and video disc/cassette (vd/vf) side
+  if (c338.some(v => v === 'sd' || v === 'ss' || v === 'cd' || v === 'se' || v === 'vd' || v === 'vf')) return 2
+  // Spoken word on audio media (old puhe + audio rule)
+  if (c336.includes('spw') && m337.includes('s')) return 2
+  // Moving image on video media (video side of the same rule)
+  if (c336.some(v => v === 'tdi' || v === 'tdm') && m337.includes('v')) return 2
   return 0
+}
+
+// 33x-multiplicity set signal (owner-ruled): count the DISTINCT 337$b values
+// (all occurrences, trimmed + lowercased via bVals) and the DISTINCT 338$b
+// values SEPARATELY. If either count is >= 2, the record describes more than
+// one media/carrier type — a set-level signal — and earns a set vote with the
+// same weight (w:2) as the other set sources in this file. NEVER count across
+// fields: the union of 337$b and 338$b is not combined, so a record with one
+// 337$b value and one 338$b value (e.g. 's' + 'sd') earns no vote here.
+function s4Set(f337, f338) {
+  const n337 = new Set(bVals(f337)).size
+  const n338 = new Set(bVals(f338)).size
+  return (n337 >= 2 || n338 >= 2) ? 2 : 0
 }
 
 // ---------------------------------------------------------------------------
@@ -227,6 +302,17 @@ function s5(fields) {
   }
   return {s, c}
 }
+
+// ---------------------------------------------------------------------------
+// Source 6: LDR/06 (w:2)
+// ---------------------------------------------------------------------------
+
+// LDR/06 record type codes (same read as record-type.js: record.leader[6]):
+//   'o' = moniviestin (multi-record message)
+//   'p' = Kooste (compilation)
+// Both are multi-record set signals — the record is one part of a larger set —
+// so each earns a set vote with the same weight (w:2) as the other set
+// sources (e.g. the 300 set extent). Any other LDR/06 value earns no vote.
 
 // ---------------------------------------------------------------------------
 // Classification

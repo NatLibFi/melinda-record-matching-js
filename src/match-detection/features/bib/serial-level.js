@@ -15,9 +15,11 @@ const debug = createDebugLogger('@natlibfi/melinda-record-matching:match-detecti
 const YEAR_RE = /\b(1[6-9]\d{2}|20\d{2})\b/u;
 
 // A digit range in 245 $a/$b/$n (1-4 digits, dash, 1-4 digits, e.g. '1-5',
-// '2001-2005', '2001-5', 'vols. 1-5'); word bounds keep 5+ digit runs from
-// matching on either side, and a single year WITHOUT a range never matches
-const RANGE_RE = /\b\d{1,4}[-–—]\d{1,4}\b/u;
+// '1 - 5', '1 – 5', '2001-2005', '2001-5', 'vols. 1-5'); the dash may be
+// preceded/followed by whitespace and any Unicode dash-punctuation character
+// (\p{Pd}: hyphen, en dash, em dash, ...); word bounds keep 5+ digit runs
+// from matching on either side, and a single year WITHOUT a range never matches
+const RANGE_RE = /\b\d{1,4}\s*\p{Pd}\s*\d{1,4}\b/u;
 
 // 008 d2 "open" set (unfilled/blank d2 counts as open, the dominant
 // open coding). '' is the all-blank case after trimming

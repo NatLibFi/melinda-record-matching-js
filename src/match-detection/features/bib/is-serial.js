@@ -2,7 +2,7 @@
 //
 // S(r) := LDR/07 = s (bibliographic level: serial)
 //        OR 022 $a/$y/$z non-empty
-//        OR 008/06 (0-based idx 6, type of date / publication status) in {s, c, d}
+//        OR 008/06 (0-based idx 6, type of date / publication status) in {u, c, d}
 //
 // Used by the f338, serial-level and publisher features: each of those
 // computes the per-side flag at extract time and skips the comparison (returns 0)
@@ -22,5 +22,5 @@ export default (record) => {
 
   const value008 = record.get(/^008$/u)?.[0]?.value;
   const typeOfDate = value008 ? String(value008).slice(6, 7) : '';
-  return ['s', 'c', 'd'].includes(typeOfDate);
+  return ['u', 'c', 'd'].includes(typeOfDate);
 };

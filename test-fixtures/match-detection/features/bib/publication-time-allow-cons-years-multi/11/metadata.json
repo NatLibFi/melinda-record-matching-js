@@ -2,7 +2,17 @@
   "description": "Should extract publication times from f500 reprint fields",
   "feature": "publicationTimeAllowConsYearsMulti",
   "type": "extract",
-  "expectedFeatures": {"copyrightYears": [], "normalYears": ["1983"], "reprintYears": ["1984", "1998"]},
+  "expectedFeatures": {
+    "copyrightYears": [],
+    "normalYears": [
+      "1983"
+    ],
+    "reprintYears": [
+      "1984",
+      "1998"
+    ],
+    "yearRanges": []
+  },
   "inputRecord": {
     "leader": "02518cam a2200745zi 4500",
     "fields": [
@@ -23,8 +33,8 @@
             "code": "a",
             "value": "Foobar: 2. painos 1984. - 4. p. 1998."
           }
-      ]
-    },
+        ]
+      },
       {
         "tag": "500",
         "ind1": " ",
@@ -34,9 +44,9 @@
             "code": "a",
             "value": "Lisäpainokset: 2. painos 1984. - 4. p. 1998."
           }
-      ]
-    }
-  ]
+        ]
+      }
+    ]
   },
   "skip": false,
   "only": false

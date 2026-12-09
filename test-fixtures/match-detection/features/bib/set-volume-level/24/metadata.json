@@ -1,0 +1,26 @@
+{
+  "description": "Extract 020$q standalone 'äänikasetti' → component vote fires (Unicode leading lookbehind, ASCII \\b would fail before 'ä')",
+  "feature": "setVolumeLevel",
+  "type": "extract",
+  "expectedFeatures": {
+    "type": "component",
+    "confidence": "high",
+    "volumeNumber": null,
+    "titleYear": null,
+    "votes": {
+      "set": 0,
+      "volume": 0,
+      "component": 3
+    }
+  },
+  "inputRecord": {
+    "leader": "01234nam a2200345ui 4500",
+    "fields": [
+      { "tag": "001", "value": "000012346" },
+      { "tag": "020", "ind1": " ", "ind2": " ", "subfields": [
+        { "code": "a", "value": "9789511234568" },
+        { "code": "q", "value": "äänikasetti" }
+      ]}
+    ]
+  }
+}

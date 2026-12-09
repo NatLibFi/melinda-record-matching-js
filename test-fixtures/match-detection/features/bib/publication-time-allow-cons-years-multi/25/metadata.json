@@ -1,10 +1,10 @@
 {
-  "description": "Comparison should return discounted points when a year falls inside the other side's year range",
+  "description": "Comparison should return discounted points when a year falls inside the other side's EXPLICIT year range (cross-field min/max over the flat year bag is not a range)",
   "feature": "publicationTimeAllowConsYearsMulti",
   "type": "compare",
   "expectedPoints": 0.1,
   "featuresA": {"copyrightYears": [], "normalYears": ["1990"], "reprintYears": []},
-  "featuresB": {"copyrightYears": [], "normalYears": ["1988", "1993"], "reprintYears": []},
+  "featuresB": {"copyrightYears": [], "normalYears": ["1988", "1993"], "reprintYears": [], "yearRanges": [{"source": "260$c", "min": 1988, "max": 1993}]},
   "skip": false,
   "only": false
 }

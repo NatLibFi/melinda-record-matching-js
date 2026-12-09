@@ -2,7 +2,14 @@
   "description": "Should extract publication time from f26x $c and normalize punctuation out",
   "feature": "publicationTimeAllowConsYearsMulti",
   "type": "extract",
-  "expectedFeatures": {"copyrightYears": [], "normalYears": ["1983"], "reprintYears": []},
+  "expectedFeatures": {
+    "copyrightYears": [],
+    "normalYears": [
+      "1983"
+    ],
+    "reprintYears": [],
+    "yearRanges": []
+  },
   "inputRecord": {
     "leader": "02518cam a2200745zi 4500",
     "fields": [

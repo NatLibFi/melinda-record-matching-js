@@ -136,7 +136,7 @@ function roleName(subfields) {
 // (a) 2-3 words, every word alphabetic (Finnish letters, '.' and '-' allowed),
 //     every word starts uppercase, no ';' or ','
 // (b) starts with a 'Firstname Lastname (toim...' editor pattern
-// (c) ends '(toim.).' or '(toimittaja).'
+// (c) ends '(toim.)' (terminal period optional) or '(toimittaja).'
 function isPersonalNameLike(value) {
   const text = String(value).trim();
   const words = text.split(/\s+/u);
@@ -149,7 +149,7 @@ function isPersonalNameLike(value) {
   if (/^[A-ZÄÖÅ][a-zäöå]+ [A-ZÄÖÅ][a-zäöå]+\s*\(toim/iu.test(text)) {
     return true;
   }
-  return /\(toim\.\)$|\(toimittaja\)\.$/iu.test(text);
+  return /\(toim\.\)\.?$|\(toimittaja\)\.$/iu.test(text);
 }
 
 // 550 text: all subfields of all 550 occurrences, lowercased, diacritics stripped,

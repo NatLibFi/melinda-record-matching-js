@@ -1,0 +1,22 @@
+{
+  "description": "Extract LDR/06 'p' (Kooste) → set vote (w:2), type: set, confidence: medium",
+  "feature": "setVolumeLevel",
+  "type": "extract",
+  "expectedFeatures": {
+    "type": "set",
+    "confidence": "medium",
+    "volumeNumber": null,
+    "titleYear": null,
+    "votes": {
+      "set": 2,
+      "volume": 0,
+      "component": 0
+    }
+  },
+  "inputRecord": {
+    "leader": "01234nop a2200345ui 4500",
+    "fields": [
+      { "tag": "001", "value": "000012361" }
+    ]
+  }
+}

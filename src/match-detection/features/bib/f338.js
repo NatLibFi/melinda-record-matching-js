@@ -8,7 +8,8 @@ const debug = createDebugLogger('@natlibfi/melinda-record-matching:match-detecti
 // - both sides carry at least one 338 $b and the code sets are disjoint ->
 //   -1.0 force-fail, in both directions
 // - the code sets share at least one code -> 0
-// - either side without any 338 $b -> skipped (0)
+// - either side without any 338 $b -> skipped (0, no veto; pinned by fixture 08 in
+//   test-fixtures/match-detection/features/bib/f338/08/)
 // No indicators, no 008/22 -- 338 $b values only.
 // Subject to the pair-level seriality precondition: skipped (0) unless at least
 // one side is serial (see is-serial.js). Deliberately lenient: a monograph

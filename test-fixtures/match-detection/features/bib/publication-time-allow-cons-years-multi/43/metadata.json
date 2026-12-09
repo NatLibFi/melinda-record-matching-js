@@ -5,7 +5,8 @@
   "expectedFeatures": {
     "copyrightYears": [],
     "normalYears": [],
-    "reprintYears": []
+    "reprintYears": [],
+    "yearRanges": []
   },
   "inputRecord": {
     "leader": "02518cam a2200745zi 4500",

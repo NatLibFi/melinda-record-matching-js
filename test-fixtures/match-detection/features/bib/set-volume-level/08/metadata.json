@@ -1,5 +1,5 @@
 {
-  "description": "Extract 33x audio-only → type: component, confidence: medium",
+  "description": "Extract 33x $b audio codes (336 spw + 337 s, 338 sd) → type: component, confidence: medium",
   "feature": "setVolumeLevel",
   "type": "extract",
   "expectedFeatures": {
@@ -18,13 +18,19 @@
     "fields": [
       { "tag": "001", "value": "000012350" },
       { "tag": "336", "ind1": " ", "ind2": " ", "subfields": [
-        { "code": "a", "value": "puhe" }
+        { "code": "a", "value": "puhe" },
+        { "code": "b", "value": "spw" },
+        { "code": "2", "value": "rdacontent" }
       ]},
       { "tag": "337", "ind1": " ", "ind2": " ", "subfields": [
-        { "code": "a", "value": "audio" }
+        { "code": "a", "value": "audio" },
+        { "code": "b", "value": "s" },
+        { "code": "2", "value": "rdamedia" }
       ]},
       { "tag": "338", "ind1": " ", "ind2": " ", "subfields": [
-        { "code": "a", "value": "äänilevy" }
+        { "code": "a", "value": "äänilevy" },
+        { "code": "b", "value": "sd" },
+        { "code": "2", "value": "rdacarrier" }
       ]}
     ]
   }

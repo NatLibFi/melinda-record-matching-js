@@ -1,0 +1,22 @@
+{
+  "description": "Extract LDR/06 'a' (text) → no LDR set vote: type: unknown, confidence: none",
+  "feature": "setVolumeLevel",
+  "type": "extract",
+  "expectedFeatures": {
+    "type": "unknown",
+    "confidence": "none",
+    "volumeNumber": null,
+    "titleYear": null,
+    "votes": {
+      "set": 0,
+      "volume": 0,
+      "component": 0
+    }
+  },
+  "inputRecord": {
+    "leader": "01234nam a2200345ui 4500",
+    "fields": [
+      { "tag": "001", "value": "000012362" }
+    ]
+  }
+}

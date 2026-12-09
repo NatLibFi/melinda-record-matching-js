@@ -1,0 +1,10 @@
+{
+  "description": "Year 1992 falls inside an explicit 008 date1+date2 range 1990-1994: discounted +0.1",
+  "feature": "publicationTimeAllowConsYearsMulti",
+  "type": "compare",
+  "expectedPoints": 0.1,
+  "featuresA": {"copyrightYears": [], "normalYears": ["1990"], "reprintYears": [], "yearRanges": [{"source": "f008 date1+date2", "min": 1990, "max": 1994}]},
+  "featuresB": {"copyrightYears": [], "normalYears": ["1992"], "reprintYears": [], "yearRanges": []},
+  "skip": false,
+  "only": false
+}

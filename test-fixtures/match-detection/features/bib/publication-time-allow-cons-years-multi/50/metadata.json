@@ -1,0 +1,10 @@
+{
+  "description": "Year 2000 is NOT contained when the other side has only unrelated mixed-source years (1980 + 2020, no explicit range): no spurious +0.1, force-fail default",
+  "feature": "publicationTimeAllowConsYearsMulti",
+  "type": "compare",
+  "expectedPoints": -1,
+  "featuresA": {"copyrightYears": [], "normalYears": ["1980", "2020"], "reprintYears": [], "yearRanges": []},
+  "featuresB": {"copyrightYears": [], "normalYears": ["2000"], "reprintYears": [], "yearRanges": []},
+  "skip": false,
+  "only": false
+}

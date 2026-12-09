@@ -2,7 +2,21 @@
   "description": "Should extract range endpoints from f26x $c year range as separate years",
   "feature": "publicationTimeAllowConsYearsMulti",
   "type": "extract",
-  "expectedFeatures": {"copyrightYears": [], "normalYears": ["1988", "1993"], "reprintYears": []},
+  "expectedFeatures": {
+    "copyrightYears": [],
+    "normalYears": [
+      "1988",
+      "1993"
+    ],
+    "reprintYears": [],
+    "yearRanges": [
+      {
+        "source": "260$c",
+        "min": 1988,
+        "max": 1993
+      }
+    ]
+  },
   "inputRecord": {
     "leader": "02518cam a2200745zi 4500",
     "fields": [
