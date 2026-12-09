@@ -1,5 +1,5 @@
 {
-  "description": "Extract 33x $b audio codes (336 spw + 337 s, 338 sd) → type: component, confidence: medium. Note: 773-linked component records usually do not carry 338 at all — the carrier belongs to the host record; a 338 on the component side is catalogually iffy. This fixture pins current behavior.",
+  "description": "Extract 33x $b audio codes (336 spw + 337 s, 338 sd) → type: component, confidence: medium",
   "feature": "setVolumeLevel",
   "type": "extract",
   "expectedFeatures": {
