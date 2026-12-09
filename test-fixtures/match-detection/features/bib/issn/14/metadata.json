@@ -1,0 +1,12 @@
+{
+  "description": "Comparison should return points for matching valid ISSN identifiers (valid ISO 7159 check digit, same score as invalid)",
+  "feature": "issn",
+  "type": "compare",
+  "expectedPoints": 0.2,
+  "featuresA": [
+    "0378-5955"
+  ],
+  "featuresB": [
+    "0378-5955"
+  ]
+}

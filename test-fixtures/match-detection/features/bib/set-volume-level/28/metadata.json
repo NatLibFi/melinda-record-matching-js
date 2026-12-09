@@ -1,0 +1,20 @@
+{
+  "description": "Compare: record with 245$a 'Lehti 2001-2005' vs equivalent record with 245$n '2001-2005' → 0, no force-fail (range detected as set in both)",
+  "feature": "setVolumeLevel",
+  "type": "compare",
+  "expectedPoints": 0,
+  "featuresA": {
+    "type": "set",
+    "confidence": "medium",
+    "volumeNumber": null,
+    "titleYear": null,
+    "votes": { "set": 2, "volume": 0, "component": 0 }
+  },
+  "featuresB": {
+    "type": "set",
+    "confidence": "medium",
+    "volumeNumber": null,
+    "titleYear": null,
+    "votes": { "set": 2, "volume": 0, "component": 0 }
+  }
+}

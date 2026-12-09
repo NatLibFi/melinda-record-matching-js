@@ -1,0 +1,26 @@
+{
+  "description": "Extract 245$b bare-number volume tail 'ready reference : 12 /' → volume vote (w:2) + volumeNumber 12, type: volume, confidence: medium",
+  "feature": "setVolumeLevel",
+  "type": "extract",
+  "expectedFeatures": {
+    "type": "volume",
+    "confidence": "medium",
+    "volumeNumber": 12,
+    "titleYear": null,
+    "votes": {
+      "set": 0,
+      "volume": 2,
+      "component": 0
+    }
+  },
+  "inputRecord": {
+    "leader": "01234nam a2200345ui 4500",
+    "fields": [
+      { "tag": "001", "value": "000012401" },
+      { "tag": "245", "ind1": "0", "ind2": "4", "subfields": [
+        { "code": "a", "value": "Encyclopaedia Britannica" },
+        { "code": "b", "value": "ready reference : 12 /" }
+      ]}
+    ]
+  }
+}

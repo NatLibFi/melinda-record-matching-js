@@ -1,0 +1,32 @@
+{
+  "description": "Extract 33x $b book/text codes (336 txt, 338 nc) → no component vote: type: unknown, confidence: none",
+  "feature": "setVolumeLevel",
+  "type": "extract",
+  "expectedFeatures": {
+    "type": "unknown",
+    "confidence": "none",
+    "volumeNumber": null,
+    "titleYear": null,
+    "votes": {
+      "set": 0,
+      "volume": 0,
+      "component": 0
+    }
+  },
+  "inputRecord": {
+    "leader": "01234nam a2200345ui 4500",
+    "fields": [
+      { "tag": "001", "value": "000012351" },
+      { "tag": "336", "ind1": " ", "ind2": " ", "subfields": [
+        { "code": "a", "value": "teksti" },
+        { "code": "b", "value": "txt" },
+        { "code": "2", "value": "rdacontent" }
+      ]},
+      { "tag": "338", "ind1": " ", "ind2": " ", "subfields": [
+        { "code": "a", "value": "nide" },
+        { "code": "b", "value": "nc" },
+        { "code": "2", "value": "rdacarrier" }
+      ]}
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "description": "Year 2002 falls inside an explicit 260$c year-range 2000-2004: discounted +0.1",
+  "feature": "publicationTimeAllowConsYearsMulti",
+  "type": "compare",
+  "expectedPoints": 0.1,
+  "featuresA": {"copyrightYears": [], "normalYears": ["2000", "2004"], "reprintYears": [], "yearRanges": [{"source": "260$c", "min": 2000, "max": 2004}]},
+  "featuresB": {"copyrightYears": [], "normalYears": ["2002"], "reprintYears": [], "yearRanges": []},
+  "skip": false,
+  "only": false
+}

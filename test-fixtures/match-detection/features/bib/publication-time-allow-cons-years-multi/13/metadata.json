@@ -3,7 +3,22 @@
   "comment": "MET-247 case 2",
   "feature": "publicationTimeAllowConsYearsMulti",
   "type": "extract",
-  "expectedFeatures": {"copyrightYears":[],"normalYears":["2004"],"reprintYears":["2005","2008","2011","2012","2014","2015","2017"]},
+  "expectedFeatures": {
+    "copyrightYears": [],
+    "normalYears": [
+      "2004"
+    ],
+    "reprintYears": [
+      "2005",
+      "2008",
+      "2011",
+      "2012",
+      "2014",
+      "2015",
+      "2017"
+    ],
+    "yearRanges": []
+  },
   "inputRecord": {
     "leader": "02518cam a2200745zi 4500",
     "fields": [
@@ -134,7 +149,7 @@
           }
         ]
       }
-  ]
+    ]
   },
   "skip": false,
   "only": false

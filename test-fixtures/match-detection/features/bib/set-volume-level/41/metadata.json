@@ -1,0 +1,20 @@
+{
+  "description": "Compare: same title, 245$b ': 12 /' vs ': 4 /' bare-number tails → volumeNumber mismatch veto -1.0",
+  "feature": "setVolumeLevel",
+  "type": "compare",
+  "expectedPoints": -1.0,
+  "featuresA": {
+    "type": "volume",
+    "confidence": "medium",
+    "volumeNumber": 12,
+    "titleYear": null,
+    "votes": { "set": 0, "volume": 2, "component": 0 }
+  },
+  "featuresB": {
+    "type": "volume",
+    "confidence": "medium",
+    "volumeNumber": 4,
+    "titleYear": null,
+    "votes": { "set": 0, "volume": 2, "component": 0 }
+  }
+}

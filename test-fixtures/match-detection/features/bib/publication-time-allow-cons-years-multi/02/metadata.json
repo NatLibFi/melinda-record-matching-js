@@ -2,7 +2,12 @@
   "description": "Should not extract publication time (Missing 008)",
   "feature": "publicationTimeAllowConsYearsMulti",
   "type": "extract",
-  "expectedFeatures": {"copyrightYears": [], "normalYears": [], "reprintYears": []},
+  "expectedFeatures": {
+    "copyrightYears": [],
+    "normalYears": [],
+    "reprintYears": [],
+    "yearRanges": []
+  },
   "inputRecord": {
     "leader": "02518cam a2200745zi 4500",
     "fields": [
