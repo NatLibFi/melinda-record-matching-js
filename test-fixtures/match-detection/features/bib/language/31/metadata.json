@@ -1,0 +1,14 @@
+{
+  "description": "Both records have non-empty but truncated 008s (<35 chars): must be neutral (was phantom +0.05 match before the length guard, since both empty codes compared equal); no 041 fields to isolate the 008 path",
+  "feature": "language",
+  "type": "compare",
+  "expectedPoints": 0.0,
+  "featuresA": [[
+      {"tag": "008", "value": "831017s1983    fi ||"}
+    ], "A"],
+  "featuresB": [[
+      {"tag": "008", "value": "831017s1983    fi |"}
+    ], "B"],
+  "skip": false,
+  "only": false
+}

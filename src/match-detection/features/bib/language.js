@@ -229,6 +229,10 @@ function get008Value(fields, label = 'record') {
   }
 
   const code = value.slice(35, 38);
+  if (code.length < 3) { // Value does not reach 008/35-37 (length < 38: "" or a 1-2 char partial): treat as no data (neutral)
+    debugData(`${label}: Failed to extract 008/35-37 value from '${value}' (value too short to cover positions 35-37)`);
+    return undefined;
+  }
   debugData(`${label}: 008 code: '${code}'`);
   return code;
 }
