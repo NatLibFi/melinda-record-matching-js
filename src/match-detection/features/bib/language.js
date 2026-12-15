@@ -221,11 +221,11 @@ function get008Value(fields, label = 'record') {
   if (!f008) {
     return undefined;
   }
-  const value = f008.value || defaultValue;
+  const value = f008.value;
 
   if (!value) {
     debugData(`${label}: Failed to extact 008/35-37 value from '${value}'`);
-    return defaultValue;
+    return undefined;
   }
 
   const code = value.slice(35, 38);
