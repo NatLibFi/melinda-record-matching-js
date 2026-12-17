@@ -1,0 +1,14 @@
+{
+  "description": "No 008 fields at all: undefined must stay neutral (0.0) and only the 041 mismatch penalty (-1.0) applies (behavior as before)",
+  "feature": "language",
+  "type": "compare",
+  "expectedPoints": -1.0,
+  "featuresA": [[
+      {"tag": "041", "ind1": " ", "ind2": " ", "subfields": [{"code": "a", "value": "eng"}]}
+    ], "A"],
+  "featuresB": [[
+      {"tag": "041", "ind1": " ", "ind2": " ", "subfields": [{"code": "a", "value": "swe"}]}
+    ], "B"],
+  "skip": false,
+  "only": false
+}

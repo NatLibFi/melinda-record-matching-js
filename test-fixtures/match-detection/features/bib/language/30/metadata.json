@@ -1,0 +1,14 @@
+{
+  "description": "Non-empty but truncated 008 (20 chars) in one record: the 008 part must be neutral (was -0.2 penalty without the length guard, penalizing absent data); no 041 fields to isolate the 008 path",
+  "feature": "language",
+  "type": "compare",
+  "expectedPoints": 0.0,
+  "featuresA": [[
+      {"tag": "008", "value": "831017s1983    fi ||"}
+    ], "A"],
+  "featuresB": [[
+      {"tag": "008", "value": "831017s1983    fi |||||||||||||||||fin||"}
+    ], "B"],
+  "skip": false,
+  "only": false
+}
