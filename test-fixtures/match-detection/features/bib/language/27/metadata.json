@@ -1,0 +1,16 @@
+{
+  "description": "Empty-valued 008 in one record: must not throw (previously ReferenceError from undefined 'defaultValue') and the 008 part must be neutral; only the 041 match (+0.1) counts",
+  "feature": "language",
+  "type": "compare",
+  "expectedPoints": 0.1,
+  "featuresA": [[
+      {"tag": "008", "value": ""},
+      {"tag": "041", "ind1": " ", "ind2": " ", "subfields": [{"code": "a", "value": "fin"}]}
+    ], "A"],
+  "featuresB": [[
+      {"tag": "008", "value": "831017s1983    fi |||||||||||||||||fin||"},
+      {"tag": "041", "ind1": " ", "ind2": " ", "subfields": [{"code": "a", "value": "fin"}]}
+    ], "B"],
+  "skip": false,
+  "only": false
+}
